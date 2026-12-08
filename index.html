@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alwan Sports LIVE</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .player-wrap {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      display: block;
+    }
+
+    .top-overlay {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .top-overlay.hidden {
+      opacity: 0;
+    }
+
+    .channel-badge {
+      background: rgba(15, 15, 18, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #ef4444;
+      border-radius: 50%;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .quality-box {
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 15, 18, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .q-btn {
+      background: transparent;
+      color: #a1a1aa;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .q-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .q-btn.active {
+      background: #eab308;
+      color: #000000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="player-wrap" id="playerWrap">
+    <div class="top-overlay" id="topOverlay">
+      <div class="channel-badge">
+        <span class="live-dot"></span>
+        <span id="channelName">Alwan Sport 1</span>
+      </div>
+      <div class="quality-box" id="qualityBox"></div>
+    </div>
+
+    <video id="alwanPlayer" controls autoplay playsinline></video>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script>
+    const channels = {
+      1: {
+        name: "Alwan Sport 1",
+        streams: {
+          FHD: "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395875.m3u8",
+          HD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395869.m3u8",
+          SD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395863.m3u8"
+        }
+      },
+      2: {
+        name: "Alwan Sport 2",
+        streams: {
+          FHD: "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395876.m3u8",
+          HD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395870.m3u8",
+          SD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395864.m3u8"
+        }
+      },
+      3: {
+        name: "Alwan Sport 3",
+        streams: {
+          FHD: "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395877.m3u8",
+          HD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395871.m3u8",
+          SD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395865.m3u8"
+        }
+      },
+      4: {
+        name: "Alwan Sport 4",
+        streams: {
+          FHD: "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395878.m3u8",
+          HD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395872.m3u8",
+          SD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395866.m3u8"
+        }
+      },
+      5: {
+        name: "Alwan Sport 5",
+        streams: {
+          FHD: "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395879.m3u8",
+          HD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395873.m3u8",
+          SD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395867.m3u8"
+        }
+      },
+      6: {
+        name: "Alwan Sport 6",
+        streams: {
+          FHD: "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395880.m3u8",
+          HD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395874.m3u8",
+          SD:  "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395868.m3u8"
+        }
+      },
+      7: {
+        name: "Alwan Sport 7",
+        streams: {
+          FHD: "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395881.m3u8"
+        }
+      },
+      8: {
+        name: "Alwan Sport 8",
+        streams: {
+          FHD: "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395882.m3u8"
+        }
+      },
+      9: {
+        name: "Alwan Sport 9",
+        streams: {
+          FHD: "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395883.m3u8"
+        }
+      },
+      10: {
+        name: "Alwan Sport 10",
+        streams: {
+          FHD: "https://ameditv.ai.studio/api/proxy?url=http://apk4k.org:80/live/salama01159670700/01159670700ssshhh/395884.m3u8"
+        }
+      }
+    };
+
+    const video = document.getElementById('alwanPlayer');
+    const topOverlay = document.getElementById('topOverlay');
+    const playerWrap = document.getElementById('playerWrap');
+    let hls = null;
+    let hideTimer = null;
+
+    function getChannelId() {
+      const search = window.location.search;
+      const match = search.match(/^\?=(\d+)/);
+      if (match && channels[match[1]]) return parseInt(match[1], 10);
+
+      const params = new URLSearchParams(search);
+      const id = params.get('') || params.get('ch') || params.get('id');
+      return (id && channels[id]) ? parseInt(id, 10) : 1;
+    }
+
+    const chId = getChannelId();
+    const channel = channels[chId];
+    const availableQualities = Object.keys(channel.streams);
+    let currentQuality = availableQualities[0];
+
+    function attachStream(url) {
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      if (Hls.isSupported()) {
+        hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true
+        });
+        hls.loadSource(url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          video.play().catch(() => {});
+        });
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = url;
+        video.addEventListener('loadedmetadata', () => {
+          video.play().catch(() => {});
+        }, { once: true });
+      }
+    }
+
+    function setStream(quality) {
+      currentQuality = quality;
+      document.getElementById('channelName').textContent = `${channel.name} • ${quality}`;
+      document.title = `${channel.name} (${quality})`;
+
+      document.querySelectorAll('.q-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.q === quality);
+      });
+
+      attachStream(channel.streams[quality]);
+    }
+
+    const qualityBox = document.getElementById('qualityBox');
+    availableQualities.forEach(q => {
+      const btn = document.createElement('button');
+      btn.className = 'q-btn';
+      btn.dataset.q = q;
+      btn.textContent = q;
+      btn.onclick = () => setStream(q);
+      qualityBox.appendChild(btn);
+    });
+
+    function showOverlayTemporarily() {
+      topOverlay.classList.remove('hidden');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        if (!video.paused) {
+          topOverlay.classList.add('hidden');
+        }
+      }, 3000);
+    }
+
+    playerWrap.addEventListener('mousemove', showOverlayTemporarily);
+    playerWrap.addEventListener('touchstart', showOverlayTemporarily, { passive: true });
+    video.addEventListener('pause', () => topOverlay.classList.remove('hidden'));
+    video.addEventListener('play', showOverlayTemporarily);
+
+    setStream(currentQuality);
+  </script>
+</body>
+</html>
